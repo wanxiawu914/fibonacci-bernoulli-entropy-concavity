@@ -1,0 +1,48 @@
+PASS: endpoint, tail and disk estimates.
+Corrected coarse remainder: 105382764255641600000/109435852481467592240523 < 0.000963
+Corrected sharp remainder: 26345691063910400000/109435852481467592240523 < 0.000241
+Checked through p=1/128
+Checked through p=1/64
+Checked through p=1/32
+Checked through p=1/16
+Checked through p=1/8
+Checked through p=1/4
+Checked through p=1/2
+d=2 n=4 upper <= 596815/1000000   coarse <= 597537/1000000
+d=2 n=6 upper <= 774894/1000000   coarse <= 775617/1000000
+d=2 n=8 upper <= 816519/1000000   coarse <= 817241/1000000
+d=2 n=10 upper <= 824804/1000000   coarse <= 825526/1000000
+d=2 n=12 upper <= 826159/1000000   coarse <= 826881/1000000
+d=2 n=14 upper <= 826295/1000000   coarse <= 827017/1000000
+d=2 n=16 upper <= 826275/1000000   coarse <= 826998/1000000
+d=1 n=4 upper <= 739040/1000000   coarse <= 739762/1000000
+d=1 n=6 upper <= 793778/1000000   coarse <= 794500/1000000
+d=1 n=8 upper <= 815612/1000000   coarse <= 816334/1000000
+d=1 n=10 upper <= 822970/1000000   coarse <= 823692/1000000
+d=1 n=12 upper <= 825275/1000000   coarse <= 825997/1000000
+d=1 n=14 upper <= 825965/1000000   coarse <= 826688/1000000
+d=4 n=5 upper <= 644294/1000000   coarse <= 645016/1000000
+d=4 n=7 upper <= 766736/1000000   coarse <= 767459/1000000
+d=4 n=9 upper <= 809968/1000000   coarse <= 810690/1000000
+d=4 n=11 upper <= 822107/1000000   coarse <= 822829/1000000
+d=4 n=13 upper <= 825232/1000000   coarse <= 825955/1000000
+d=4 n=15 upper <= 826003/1000000   coarse <= 826725/1000000
+d=5 n=5 upper <= 832602/1000000   coarse <= 833324/1000000
+d=5 n=7 upper <= 835766/1000000   coarse <= 836488/1000000
+d=5 n=9 upper <= 830121/1000000   coarse <= 830843/1000000
+d=5 n=11 upper <= 827517/1000000   coarse <= 828239/1000000
+d=5 n=13 upper <= 826629/1000000   coarse <= 827351/1000000
+d=5 n=15 upper <= 826356/1000000   coarse <= 827078/1000000
+d=6 n=5 upper <= 943388/1000000   coarse <= 944111/1000000
+d=6 n=7 upper <= 843154/1000000   coarse <= 843876/1000000
+d=6 n=9 upper <= 827631/1000000   coarse <= 828353/1000000
+d=6 n=11 upper <= 825861/1000000   coarse <= 826583/1000000
+d=6 n=13 upper <= 825964/1000000   coarse <= 826686/1000000
+d=6 n=15 upper <= 826129/1000000   coarse <= 826851/1000000
+d=7 n=5 upper <= 832602/1000000   coarse <= 833324/1000000
+d=7 n=7 upper <= 803115/1000000   coarse <= 803838/1000000
+d=7 n=9 upper <= 817675/1000000   coarse <= 818397/1000000
+d=7 n=11 upper <= 823808/1000000   coarse <= 824530/1000000
+d=7 n=13 upper <= 825616/1000000   coarse <= 826338/1000000
+d=7 n=15 upper <= 826091/1000000   coarse <= 826813/1000000
+PASS: 37 cases, 77 cells, 1387 nodes, 5213 polynomials.

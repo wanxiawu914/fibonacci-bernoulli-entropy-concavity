@@ -1,0 +1,367 @@
+% Compile with XeLaTeX. On non-Windows systems change fontset=windows to fontset=fandol.
+\documentclass[a4paper,12pt,UTF8,fontset=windows]{ctexart}
+\usepackage[left=23mm,right=23mm,top=25mm,bottom=24mm,headheight=16pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{18344C}
+\definecolor{accent}{HTML}{006B67}
+\definecolor{muted}{HTML}{526779}
+\definecolor{wash}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={斐波那契型伯努利和的熵凹性}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt}
+\linespread{1.08}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\jot}{4pt}
+\makeatletter
+\def\ps@proofstyle{%
+\def\@oddhead{\small\color{muted}\sffamily\heiti 组合概率\quad / \quad 信息论\hfil 斐波那契型伯努利和的熵凹性}%
+\def\@oddfoot{\color{muted}\small\sffamily\heiti 计算机辅助证明\quad\textperiodcentered\quad 研究稿\hfil\thepage}%
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{proofstyle}
+\newcommand{\fibhead}[2]{\par{\color{ink}\heiti\LARGE\noindent{\color{accent}\sffamily\bfseries #1}\quad #2\par}\vspace{1mm}\hrule height .4pt\vspace{2mm}}
+\newcommand{\fibsubt}[1]{\par\vspace{1mm}{\large\heiti\color{accent}#1}\par\nobreak}
+\newcommand{\fibstrong}[1]{{\heiti\color{ink}#1}}
+\newcommand{\fibub}[1]{\mathcal K\!\left[#1\right]}
+\newcommand{\fibX}{\mathcal X}
+\newcommand{\fibB}{\mathcal B}
+\newcommand{\fibD}{\mathcal D}
+\newcommand{\fibtr}{^{\mathsf T}}
+\newcommand{\fibsumn}{\sum_{i=1}^n}
+\newcommand{\fibstate}[1]{\langle #1\rangle}
+\newcommand{\fibblank}{\vspace{2mm}}
+\raggedbottom
+\begin{document}
+
+{\color{accent}\sffamily\bfseries\small MATHOVERFLOW \quad 514729 \quad / \quad \mdseries\heiti 专题证明（修订版）}\par
+{\heiti\color{ink}\fontsize{23pt}{32pt}\selectfont 斐波那契型伯努利和的熵凹性\par}
+\fibblank
+给定整数 $a_1=2$、$a_2\ge3$，对 $n\ge2$ 令
+\[
+ a_{n+1}=a_n+a_{n-1}+1.
+\]
+从 $(p,1-p)$ 开始，将上一步的概率向量分别左对齐、右对齐，补零至新长度，以 $p$ 和 $1-p$ 混合。记第 $n$ 步的香农熵为 $H_n(p)$，采用自然对数并约定 $0\log0=0$。
+
+\begingroup
+\setlength{\fboxsep}{10pt}
+\colorbox{wash}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+\fibstrong{定理}\quad 对每个允许的初值和每个 $n\ge1$，$H_n$ 在 $[0,1]$ 上严格凹，唯一最大值点为 $p=1/2$。更具体地，在 $0<p<1$ 上有
+\[
+ \boxed{\displaystyle p(1-p)H_n''(p)<-\frac{n}{100}.}
+\]
+\end{minipage}}
+\endgroup
+
+\fibsubt{等价模型}
+记 $q=1-p$、$u=pq$、$d=a_2-2$。取独立同分布的 $B_i\sim\mathrm{Bernoulli}(p)$，令
+\[
+ w_1=1,\quad w_2=d,\quad w_3=3,\quad w_j=w_{j-1}+w_{j-2}\quad(j\ge4).
+\]
+对 $j\ge2$ 有 $w_j=a_j-a_{j-1}$。置 $S_n=\fibsumn w_iB_i$，$M_n=\fibsumn w_i=a_n-1$，$M_0=0$。递推向量正是 $M_n-S_n$ 的分布，因此 $H_n=H(S_n)$。翻转所有比特给出 $H_n(p)=H_n(q)$。证明只需处理 $0<p\le1/2$。
+
+\fibsubt{前三步}
+写 $h=-p\log p-q\log q$，有 $uh''=-1$。第一步 $H_1=h$。第二步 $H_2=2h$，仅在 $d=1$ 时须减去 $2u\log 2$。由权重 $(1,d,3)$ 直接合并同值子集可得
+\[
+ H_3=3h-
+ \begin{cases}
+  2u\log 2,& d=1,3,\\
+  uh,& d=2,4,\\
+  0,& d\ge5.
+ \end{cases}
+\]
+其中 $-u(2u\log2)''=4u\log2<1$，且
+$-u(uh)''=u+2uh-2u(q-p)\log(q/p)\le (1+2\log2)/4<1$。故前三步满足定理。
+
+\fibsubt{证明路线}
+下文证明每个 $n\ge4$ 都有 $u(H_n-H_{n-1})''<-1/100$。关键是把重复出现的重叠写成两个矩阵变换，证明深层项的曲率贡献按几何级数衰减。余下的有限项用有理数区间验证。全文只对这一递推族作结论。
+
+\newpage
+\fibhead{01}{一次熵增量由哪些重叠决定}
+写 $f_k(x)=\Pr(S_k=x)$，支撑集以外取零。定义
+\[
+ g(a,b)=(a+b)\log(a+b)-a\log a-b\log b .
+\]
+把两项质量 $a,b$ 合并会损失熵 $g(a,b)$。函数 $g$ 对称、一次齐次，且在坐标轴上为零。对 $k\ge2$ 定义保留重数的有序对集合
+\[
+ \fibX_k=\big\{\big(f_k(x),f_k(w_k+x)\big): x=0,\ldots,M_{k-1}\big\}.
+\]
+写 $\fibstate{F}_{X}=\sum_{v\in X}F(v)$。本页的关键恒等式为
+\[
+ H_n-H_{n-1}=h-u\fibstate{g}_{\fibX_{n-2}},\qquad n\ge4. \tag{1}
+\]
+\fibstrong{证明。} 先将 $S_{n-1}$ 与 $B_n$ 一起记录，熵增加 $h$。合并时有两种来源的位置只能为 $w_n+x$，其中 $0\le x\le M_{n-1}-w_n=M_{n-3}$。其中
+\[
+ w_j=M_{j-2}+2\quad(j\ge3),\qquad w_n-w_{n-1}=w_{n-2}\quad(n\ge4).
+\]
+此时 $x<w_{n-1}$ 且 $w_n+x>M_{n-2}$，因此要合并的质量为
+\[
+ q f_{n-1}(w_n+x)=u f_{n-2}(w_{n-2}+x),\qquad
+ p f_{n-1}(x)=u f_{n-2}(x).
+\]
+对 $x$ 求和即得 (1)。
+
+\fibsubt{每隔两步的变换}
+以下把有序对视为列向量。令 $v_0=(q,p)\fibtr$，并定义
+\[
+ L=\begin{pmatrix}q^2&0\\u&u\end{pmatrix},\qquad
+ R=\begin{pmatrix}u&u\\0&p^2\end{pmatrix},\qquad
+ c_X=1-\sum_{(a,b)\in X}(qa+pb).
+\]
+以 $\uplus$ 表示保留重数的并。定义 $TX=LX\uplus RX\uplus\{c_Xv_0\}$。对任意一次齐次函数 $F$，有
+\[
+  \fibstate{F}_{\fibX_{k+2}}=\fibstate{F}_{T\fibX_k}\qquad(k\ge2). \tag{2}
+\]
+事实上，把 $\fibX_{k+2}$ 的下标分成三段。左段 $x=y$ 和右段 $x=w_{k+2}+y$ 均取 $0\le y\le M_{k-1}$。设 $a=f_k(y), b=f_k(w_k+y)$。用
+$f_{j}(x)=qf_{j-1}(x)+pf_{j-1}(x-w_j)$ 展开，左段给出 $(q^2a,u(a+b))$，右段给出 $(u(a+b),p^2b)$。
+
+中段 $M_{k-1}<x<w_{k+2}$ 给出 $f_{k+1}(x)v_0$。两侧的 $f_{k+1}$ 质量之和恰为 $\sum(qa+pb)$，故可把所有中段向量合并为 $c_{\fibX_k}v_0$。这证明了 (2)。
+
+对 $X$ 的两坐标分别求和，记为 $A_X,B_X$。若二者均不超过 $1$，则 $c_X\ge0$，且 $A_{TX}=q+uA_X\le1$、$B_{TX}=p+uB_X\le1$。下文各初值均满足这一条件，因此变换可以一直迭代。
+
+
+\newpage
+\fibhead{02}{初值分类与迭代公式}
+对在坐标轴上为零的一次齐次函数 $F$，定义
+\[
+ (\fibB F)(a,b)=F(Lv)+F(Rv)-(qa+pb)F(v_0),\qquad v=(a,b)\fibtr.
+\]
+$\fibB F$ 也一次齐次且在坐标轴上为零。例如 $L(a,0)\fibtr=qa\,v_0$，而 $R(a,0)\fibtr$ 位于轴上。于是
+\[
+ \fibstate{F}_{TX}=F(v_0)+\fibstate{\fibB F}_X,\qquad
+ \fibstate{g}_{T^rX}=\sum_{j=0}^{r-1}(\fibB^j g)(v_0)+\fibstate{\fibB^r g}_X. \tag{3}
+\]
+第二式由归纳得到，$r=0$ 时的空和为零。只要两个初值对所有这类 $F$ 给出相同的和，之后的迭代就完全等价。下文用 $\sim$ 表示这一等价关系。可以删去轴上的向量，也可以合并同方向向量。
+
+\fibsubt{初值没有遗漏}
+再记 $v_1=(1,1)\fibtr$，$v_2=(p,q)\fibtr$。简写 $Tv_i=T\{v_i\}$。直接计算可得
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+初值 & $d$ & 等价的向量集合\\
+\midrule
+$\fibX_2$ & $1$ & $T v_1$\\
+ & $d\ge2$ & $\{v_0\}$\\
+\midrule
+$\fibX_3$ & $1$ 或 $d\ge8$ & $\{v_0\}$\\
+ & $2,3,4$ & 依次为 $Tv_0,\ Tv_1,\ Tv_2$\\
+ & $5,6,7$ & 依次为 $\{v_0,uv_0\},\ \{v_0,uv_1\},\ \{v_0,uv_2\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+为核对该表，$f_2$ 在 $0,1,d,d+1$ 依次有质量 $q^2,u,u,p^2$，重合时相加。$\fibX_2$ 直接由相距 $d$ 的位置配对得到。对 $\fibX_3$，第 $x$ 个向量为
+\[
+ \big(q f_2(x)+p f_2(x-3),\ p f_2(x)+q f_2(x+3)\big).
+\]
+若支撑集中没有相距 $3$ 或 $6$ 的点，各非零 $f_2(x)$ 贡献 $f_2(x)v_0$，其余向量均在轴上。相距 $3$ 仅发生在 $d=2,3,4$。两端质量 $(A,B)$ 依次为 $(q^2,p^2)$、两组 $(q^2,u),(u,p^2)$、以及 $(u,u)$。各组给出
+$(qA,pA+qB)$ 和 $(pA+qB,pB)$，另加未参与配对的质量乘 $v_0$。
+
+相距 $6$ 仅发生在 $d=5,6,7$。此时中点虽无质量，却贡献 $(pA,qB)$。三种情况的两端质量分别仍为上段列出的三种组合。合并同方向项即得表中最后一行。
+
+由 (2) 和 (3)，所有长度只需考虑 $T^r\{v_0\}$、$T^r\{v_i\}$（$i=1,2$ 且 $r\ge1$）及 $T^r\{v_0,uv_i\}$（$i=0,1,2$）。
+
+\newpage
+\fibhead{03}{为什么深层重叠会衰减}
+给定非负矩阵 $M$ 和 $v=(a,b)\fibtr$，令
+\[
+ \Delta_M(v)=g(Mv)-g(M(a,0)\fibtr)-g(M(0,b)\fibtr).
+\]
+下文只取 $L,R$ 的有序乘积 $M$，包括单位阵。它们的行列式均为正。按词计重，有
+\[
+  (\fibB^j g)(v)=\sum_{|M|=j}\Delta_M(v). \tag{4}
+\]
+记 $\delta G(a,b)=G(a,b)-G(a,0)-G(0,b)$。对轴上为零的一次齐次 $G$，由 $L(a,0)\fibtr=qa\,v_0$、$R(0,b)\fibtr=pb\,v_0$ 得 $\fibB G=\delta(G\circ L)+\delta(G\circ R)$。取 $G=\Delta_M$，它与 $g\circ M$ 只差一个线性函数，而 $\delta$ 消去线性项。因此 $\fibB\Delta_M=\Delta_{ML}+\Delta_{MR}$。从 $\Delta_I=g$ 归纳即得 (4)。
+
+\fibsubt{单个乘积的估计}
+令 $A,B$ 分别为 $M$ 第一列和第二列的元素和，均为正。把两列各自归一化为二元概率向量 $s,t$。若 $x=Aa,\ y=Bb$，展开对数并合并项可得
+\[
+ \Delta_M(v)=g(x,y)-\sum_{i=1}^2 g(xs_i,yt_i).
+\]
+由 $g$ 的凹性和一次齐次性可知 $\Delta_M(v)\ge0$。再用 $g$ 对每个变量的单调性，
+\[
+ \sum_{i=1}^2 g(xs_i,yt_i)\ge \sum_{i=1}^2\min(s_i,t_i)\,g(x,y).
+\]
+因 $\det M>0$，
+\[
+ 1-\sum_i\min(s_i,t_i)=|s_1-t_1|=\frac{\det M}{AB}.
+\]
+利用 $\log(1+z)\le\sqrt z$（对 $z>0$ 比较导数），得 $g(x,y)\le2\sqrt{xy}$。于是
+\[
+ 0\le\Delta_M(v)\le 2\sqrt{ab}\,D(M),\qquad
+ D(M)=\frac{\det M}{\sqrt{AB}}. \tag{5}
+\]
+
+\fibsubt{所有乘积的总和}
+右乘 $L$ 后两列之和为 $q^2 A+uB,uB$；右乘 $R$ 后为 $uA,uA+p^2B$。代入得
+\[
+ \frac{D(ML)+D(MR)}{D(M)}
+ =\sqrt{u}\left(q\sqrt{\frac{qA}{qA+pB}}+
+                  p\sqrt{\frac{pB}{qA+pB}}\right)
+ \le \sqrt{u(q^2+p^2)}=:\rho .
+\]
+最后一步是柯西不等式。由于 $D(I)=1$，由 (4)、(5) 得到
+\[
+ 0\le(\fibB^j g)(v)\le 2\sqrt{ab}\,\rho^j,\qquad
+ \rho=\sqrt{u(1-2u)}\le 1/\sqrt8. \tag{6}
+\]
+函数值的衰减本身无法控制二阶导数。下一节用正积分表示单独控制曲率。
+
+
+\newpage
+\fibhead{04}{从函数值到曲率的统一上界}
+定义线性算子 $\fibub{F}=-u(uF)''$，撇号表示对 $p$ 求导。取 $\theta=\log(p/q)$，记 $\fibD=\partial_\theta=u\partial_p$。直接展开得到
+\[
+ \fibub{F}=2u F-(q-p)\fibD F-\fibD^2 F .
+\]
+对正函数 $F$，若 $\fibD^2\log F\ge-C$，对 $\fibD\log F$ 配方后得
+\[
+ \fibub{F}\le \big(2u+(q-p)^2/4+C\big)F. \tag{7}
+\]
+
+\fibsubt{对混合偏导积分}
+取 $v\in\{v_0,v_1,v_2,uv_0,uv_1,uv_2\}$，令 $e$ 为其分量的齐次次数，分别为 $1,0,1,3,2,3$。对长度 $j$ 的乘积 $M$，令 $N_v=M\operatorname{diag}(a,b)$，$(U,V)\fibtr=N_v(x,y)\fibtr$。则
+\[
+ \Delta_M(v)=\int_0^1\!\!\int_0^1
+       \frac{(\det N_v)^2xy}{UV(U+V)}\,dx\,dy . \tag{8}
+\]
+事实上，$g$ 在 $(U,V)$ 的 Hessian 矩阵为
+$-(V,-U)\fibtr(V,-U)/(UV(U+V))$。经链式法则，$g(U,V)$ 对 $x,y$ 的混合偏导恰为被积函数。先在 $[\varepsilon,1]^2$ 上积分再令 $\varepsilon\downarrow0$，由连续性和非负性即得 (8)。
+
+\fibsubt{对数二阶导数}
+若 $P=\sum_i c_i p^i q^{m-i}$，$c_i\ge0$ 且不全为零，把正的各项除以 $P$ 后作为指标 $i$ 的概率。由于 $P=(1+\exp\theta)^{-m}\sum_i c_i \exp(i\theta)$，
+\[
+ \fibD\log P=\mathbb E i-mp,\qquad \fibD^2\log P=\operatorname{Var}(i)-mu.
+\]
+设 $m=2j+e$。对固定 $x,y>0$，$U,V,U+V$ 都是这种 $m$ 次多项式。每个 $L$ 中的非零项的 $p$ 指数为 $0,1$，每个 $R$ 中为 $1,2$，初始向量的指数相差至多一。因此指数跨度至多 $j+1$，方差至多 $(j+1)^2/4$（用区间中点估计平方偏差）。
+
+$\det N_v$ 是 $2m$ 次单项式。记 (8) 的被积函数为 $F$，则
+\[
+ \fibD^2\log F\ge -4mu+3mu-\tfrac34(j+1)^2=-mu-\tfrac34(j+1)^2 .
+\]
+上述均值与方差公式还给出 $|\fibD\log F|\le7m$ 和 $|\fibD^2\log F|\le m+3(m^2+m)/4$。在任意紧的 $\theta$ 区间上选定 $\theta_0$，则 $F(\theta,x,y)\le e^{7m|\theta-\theta_0|}F(\theta_0,x,y)$。前两阶导数也由 $F(\theta_0,x,y)$ 乘常数控制。由 (8) 该控制函数可积，故可在积分号内求导。
+
+由 (7)、$2u+(q-p)^2/4=1/4+u$、$u\le1/4$，再对 (8) 积分并用 (6)，得
+\[
+ \boxed{\displaystyle
+ \fibub{(\fibB^j g)(v)}\le
+ \frac{2j+e+2+3(j+1)^2}{4}\,2\sqrt{ab}\,\rho^j .} \tag{9}
+\]
+
+\newpage
+\fibhead{05}{只需验证有限个状态}
+令 $A_j=(2j+3+3(j+1)^2)/4$，$F_j(v)=(\fibB^j g)(v)$。由 (9)，
+\[
+ \begin{aligned}
+ \fibub{F_j(v_0)}&\le 2\sqrt u\,A_j\rho^j,\\
+ \fibub{F_j(v_i)}&\le 2A_j\rho^j,\qquad
+ \fibub{F_j(uv_i)}\le 2u(A_j+1/2)\rho^j\qquad(i=0,1,2).
+ \end{aligned} \tag{10}
+\]
+按 (3)，基本状态 $T^r\{v_0\}$ 对应的和为 $P_r=\sum_{j=0}^r F_j(v_0)$。另两类分别为 $P_{r-1}+F_r(v_i)$ 和 $P_r+F_r(uv_i)$。这些恒等式对每个 $p$ 成立，取导时包含向量及矩阵对 $p$ 的全部依赖。
+
+\fibstrong{例。}\quad 预印本选用 $d=2$。此时 $\fibX_2\sim\{v_0\}$，$\fibX_3\sim Tv_0$。结合 (1)、(2) 可得 $H_{2r+4}-H_{2r+3}=h-uP_r$，$H_{2r+5}-H_{2r+4}=h-uP_{r+1}$，其中 $r\ge0$。因此第 $2r+5$ 步和第 $2r+6$ 步的熵增量相等。
+
+\fibsubt{端点附近}
+若 $0<p\le 1/256$，则 $\rho\le\sqrt u\le 1/16$。由于 $A_{j+1}/A_j\le4$，任意前缀的曲率贡献至多
+$\frac{2}{16}A_0/(1-4/16)=1/4$。第二类的末项从 $r=1$ 开始，贡献至多 $2A_1/16=17/32$。第三类的末项至多 $2(A_0+1/2)/256=1/64$。所以三类均有 $\fibub{\fibstate{g}_X}<0.99$。
+
+\fibsubt{中间区间与尾项}
+在 $1/256\le p\le1/2$ 上，第 06、07 节的有限区间验证给出
+\[
+ \fibub{P_6}<0.88,\qquad
+ \fibub{\fibstate{g}_X}<0.99\quad\text{对表中全部 37 个状态成立。} \tag{11}
+\]
+为延伸到更深层，取 $b_*=0.354>1/\sqrt8$。由 $A_{j+1}/A_j\le((j+2)/(j+1))^2$，对 $j\ge7$，$A_j b_*^j$ 相邻项之比小于 $0.45$。因此
+\[
+ \sum_{j=7}^{\infty} A_j b_*^j
+ \le \frac{A_7 b_*^7}{1-0.45}<0.067.
+\]
+移至更大的 $j$ 时，$(A_j+1/2)b_*^j$ 从 $j=6$ 起也递减。以下分三类加上尾项。
+
+\fibstrong{基本状态。}\quad $r\ge7$ 时，$\fibub{P_r}<0.88+0.067$。
+
+\fibstrong{单个初始向量 $v_1,v_2$。}\quad $r=7$ 时前缀恰为 $P_6$，末项至多 $2A_7 b_*^7<0.073$。$r\ge8$ 时前缀多出的部分小于 $0.067$，末项至多 $2A_8 b_*^8<0.042$。
+
+\fibstrong{含额外向量 $uv_i$。}\quad $r\ge6$ 时前缀多出的部分小于 $0.067$，末项至多 $(A_6+1/2)b_*^6/2<0.042$。
+
+由 $0.88+0.067+0.042=0.989<0.99$，三类状态均满足所需的统一上界。这里只用可求和的上界控制有限和，无需对无穷级数交换求导和求和。
+
+
+\newpage
+\fibhead{06}{有限区间证书的计算方法}
+每个向量的两个分量 $a,b$ 都写成同次数 $m$ 的多项式
+$P=\sum_{i=0}^{m} c_i p^i q^{m-i}$，系数为非负整数。需要升次时乘以 $(p+q)^k=1$。按第 01 节的 $T$ 逐步生成向量，程序在每次迭代时检查 $c_X$ 的系数均非负。零向量不参与求值。记
+\[
+ \mu_P=\frac{\sum_i i c_i p^i q^{m-i}}{P},\qquad C_P=-u(uP)''.
+\]
+由 $g$ 的偏导数和第 04 节的 Hessian 公式，
+\[
+ \fibub{g(a,b)}
+ = C_a\log(1+b/a)+C_b\log(1+a/b)
+   +\frac{ab}{a+b}(\mu_a-\mu_b)^2. \tag{12}
+\]
+最后一项用到 $\fibD\log a-\fibD\log b=\mu_a-\mu_b$。另有
+\[
+ C_P=\sum_i c_i p^i q^{m-i} \big[-i(i+1)+2(m+1)(i+1)p-(m+1)(m+2)p^2\big].
+\]
+
+\fibsubt{怎样在整个子区间上取上界}
+\fibstrong{质量和系数。}\quad 在闭区间 $[l,r]\subset[1/256,1/2]$ 上，$p^i q^{m-i}$ 的最小值在端点，最大值只需比较端点和区间内的 $i/m$。方括号中的凹二次式最大值只需比较端点和区间内的 $(i+1)/(m+2)$。若二次式的上界为负，乘质量下界，否则乘质量上界。逐项求和得到 $C_P$ 的上界。
+
+\fibstrong{对数项。}\quad 若 $C_a$ 的上界非负，乘 $\log(1+b_{\max}/a_{\min})$ 的上界。若为负，乘 $\log(1+b_{\min}/a_{\max})$ 的下界。第二项同理。
+
+\fibstrong{平方项。}\quad $\fibD\mu_P=\operatorname{Var}(i)\ge0$，故用端点即可包住均值。取两个均值区间之间最大的绝对差。因 $ab/(a+b)$ 对两变量均递增，用两者上界即可。
+
+\fibsubt{有理数对数包围}
+对 $x\ge1$ 写成 $x=2^k y$，$1\le y<2$。取 $z=(y-1)/(y+1)$，则
+\[
+ 0\le \log y-2\sum_{\substack{1\le i\le15\\i\ {\rm odd}}}\frac{z^i}{i}
+ \le \frac{2(1/3)^{17}}{17(1-1/9)} .
+\]
+程序把 $z$ 向两侧取整到 $2^{-15}$ 网格，用整数精确计算多项式。上界额外增加 $13\cdot10^{-10}$，足以覆盖级数余项和最后一次向下取整。$\log2$ 的上下界用同一展开在 $z=1/3$ 处算至 29 次，单独作有理数核对。
+
+\newpage
+\fibhead{07}{验证结果与结论}
+程序从 $[1/256,1/2]$ 开始，若对某状态的上界不够小，就在分母为 $2^{16}$ 的网格上继续二分。每个子区间采用第 06 节的公式包围全部函数值。若最小区间仍不能通过，脚本会报错。下表是运行结果，各组上界取该组所有终止子区间的最大值。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+脚本标记 & 初始向量集合 & 深度 $r$ & 状态数 & 曲率贡献上界\\
+\midrule
+\texttt{base} & $\{v_0\}$ & $0$ 至 $5$ & 6 & $0.9890190824$\\
+\texttt{base} & $\{v_0\}$ & $6$ & 1 & $0.8789082160$\\
+\texttt{equal} & $\{v_1\}$ & $1$ 至 $6$ & 6 & $0.9886662353$\\
+\texttt{reverse} & $\{v_2\}$ & $1$ 至 $6$ & 6 & $0.9865109564$\\
+\texttt{gap5} & $\{v_0,uv_0\}$ & $0$ 至 $5$ & 6 & $0.9898230683$\\
+\texttt{gap6} & $\{v_0,uv_1\}$ & $0$ 至 $5$ & 6 & $0.9886026903$\\
+\texttt{gap7} & $\{v_0,uv_2\}$ & $0$ 至 $5$ & 6 & $0.9898230683$\\
+\bottomrule
+\end{tabular}
+\end{center}
+这些数值是向上取整的区间界，支持 (11)。表中的深度表示从初始集合出发应用 $T$ 的次数，与原分布中伯努利变量的个数不同。
+
+\fibsubt{完成证明}
+由第 05 节和对称性，对任意 $n\ge4$ 和 $0<p<1$，代入 (1) 得
+\[
+ u(H_n-H_{n-1})''=-1+\fibub{\fibstate{g}_{\fibX_{n-2}}}<-0.01 .
+\]
+与前三步的直接计算相加，得到 $u H_n''<-n/100$。熵在两端连续，所以在闭区间上严格凹。又 $H_n(p)=H_n(1-p)$，故唯一最大值点为 $1/2$。\hfill$\square$
+
+\fibsubt{复核与适用范围}
+在含有配套脚本的目录中执行 \texttt{python verify\_fibonacci.py}。脚本只依赖 Python 3.10 或更新版本的标准库，无需联网或读入数据。请保留默认断言检查。程序重算 37 个状态与尾项常数，解析部分由上文给出。
+
+原作者在预印本中讨论的 $a_0=1,a_1=2$ 对应 $d=2$。本证明也允许任意整数 $a_2\ge3$。对 $a_n=n^2+1$ 或任意严格递增序列，第 01 节所用的两步结构一般不再成立，本文未解决这些情形。
+
+\fibsubt{问题来源}
+{\small
+Jörg Neunhäuserer，\href{https://mathoverflow.net/questions/514729}{MathOverflow 问题 514729}，以及
+\href{https://arxiv.org/abs/2609.05546}{\emph{Recursive overlap Bernoulli distributions and an entropy concavity conjecture}}，arXiv:2609.05546，猜想 3.1。本文是供复核的计算机辅助证明稿，未经同行评议。}
+\end{document}
+

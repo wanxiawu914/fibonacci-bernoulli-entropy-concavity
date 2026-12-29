@@ -1,0 +1,245 @@
+% Compile with XeLaTeX. On non-Windows systems change fontset=windows to fontset=fandol.
+\documentclass[a4paper,12pt,UTF8,fontset=windows]{ctexart}
+\usepackage[left=23mm,right=23mm,top=25mm,bottom=24mm,headheight=16pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{18344C}
+\definecolor{accent}{HTML}{006B67}
+\definecolor{muted}{HTML}{526779}
+\definecolor{wash}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={斐波那契型熵凹性证明复核}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt}
+\linespread{1.14}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\jot}{4pt}
+\makeatletter
+\def\ps@proofstyle{%
+\def\@oddhead{\small\color{muted}\sffamily\heiti 组合概率\quad / \quad 信息论\hfil 斐波那契型熵凹性证明复核}%
+\def\@oddfoot{\color{muted}\small\sffamily\heiti 证明复核与文献检索\quad\textperiodcentered\quad 2026-12-27\hfil\thepage}%
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{proofstyle}
+\newcommand{\fibhead}[2]{\par{\color{ink}\heiti\LARGE\noindent{\color{accent}\sffamily\bfseries #1}\quad #2\par}\vspace{1mm}\hrule height .4pt\vspace{2mm}}
+\newcommand{\fibsubt}[1]{\par\vspace{1mm}{\large\heiti\color{accent}#1}\par\nobreak}
+\newcommand{\fibstrong}[1]{{\heiti\color{ink}#1}}
+\newcommand{\fibub}[1]{\mathcal K\!\left[#1\right]}
+\newcommand{\fibX}{\mathcal X}
+\newcommand{\fibB}{\mathcal B}
+\newcommand{\fibD}{\mathcal D}
+\newcommand{\fibtr}{^{\mathsf T}}
+\newcommand{\fibsumn}{\sum_{i=1}^n}
+\newcommand{\fibstate}[1]{\langle #1\rangle}
+\newcommand{\fibblank}{\vspace{2mm}}
+\raggedbottom
+\begin{document}
+
+{\color{accent}\sffamily\bfseries\small MATHOVERFLOW \quad 514729 \quad / \quad 96347}\par
+{\heiti\color{ink}\fontsize{23pt}{32pt}\selectfont 斐波那契型熵凹性证明复核\par}
+{\color{muted}2026 年 12 月 27 日\quad 修订版 2\quad 配套脚本 \texttt{audit\_fibonacci.py}}\par
+\fibblank
+
+\begingroup\setlength{\fboxsep}{10pt}
+\colorbox{wash}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+\fibstrong{修订结论}\quad 初版在第 03 节低估了插值余项。修正莱布尼茨系数后，采用两种节点乘积上界重算，37 个状态均通过。原稿的 $-n/100$ 曲率界不依赖该插值步骤，较强的 $-n/20$ 界也仍然成立。此稿尚未经同行评议。
+\end{minipage}}\endgroup
+
+\fibsubt{核对的命题}
+设 $a_1=2$，$a_2=d+2$，$d$ 为任意正整数，$a_{n+1}=a_n+a_{n-1}+1$ 对 $n\ge2$ 成立。记 $q=1-p$、$u=pq$。原题将上一步向量左、右对齐至新长度，分别用 $p,q$ 加权。记其自然对数熵为 $H_n$。复核的目标是对一切 $n$、$0<p<1$ 确认 $uH_n''<-n/100$。此处没有假定权重互异或按大小排列。
+
+\fibsubt{两条计算路径}
+原程序先将重叠质量归入向量对，再用实区间运算验证曲率。新程序 \texttt{audit\_fibonacci.py} 直接展开概率分布，从 $H_n$ 和 $H_{n-1}$ 分别求导，通过带严格误差界的插值覆盖连续区间。它不导入原程序，也不调用原稿的 $L,R,T$、式 (12) 或原对数函数。
+
+两条路径检查同一量 $J=1+u(H_n-H_{n-1})''$。表中数字为上界，并非真实最大值的估计。$P_6$ 指原稿第 05 节的基本前缀，其代表是 $d=2,n=16$。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.30}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+验证方式 & 37 个状态中最大的上界 & $P_6$ 的曲率贡献上界\\
+\midrule
+原脚本原门槛 & $0.9898230683$ & $0.8789082160$\\
+原方法收紧门槛后 & $0.9499773396$ & $0.8398188579$\\
+修正系数，沿用原节点界 & $0.944111$ & $0.826998$\\
+修正系数，收紧相邻节点界 & $0.943388$ & $0.826275$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\fibsubt{修订范围和限制}
+两行插值结果使用同一批节点。前一行只修正系数，后一行再利用相邻节点距离乘积不超过 $h^2/4$。后文采用后一行。两次计算都从未舍入的有理数重新取上界。
+两条路径共享“如何将无限长度化为有限状态”的数学论证。第 01 节单独核对这一点。下文沿用原稿中 $v_0=(q,p)^{\mathsf T}$、$v_1=(1,1)^{\mathsf T}$、$v_2=(p,q)^{\mathsf T}$ 的记法。此前的 975 组对照是同一工作中编写的回归测试，不能视作 975 份独立证明。检索未见完全相同的在先结论，不能据此断言首创。第 04、05 节列出与早期问题的关系和文献边界。
+
+\newpage
+\fibhead{01}{解析部分的薄弱点逐项核对}
+\fibsubt{重叠边界与初始状态}
+权重为 $(1,d,3,d+3,\ldots)$。记 $M_j=\sum_{i=1}^j w_i$。只有从 $j=3$ 起才用 $w_j=M_{j-2}+2$，只有从 $j=4$ 起才用 $w_j-w_{j-1}=w_{j-2}$。原稿式 (1) 取 $n\ge4$，式 (2) 取 $k\ge2$，均在有效范围内。左右两段不交，因为 $M_{k-1}< w_{k+2}$。
+
+初始质量位于 $0,1,d,d+1$，同点先相加。可能的正距离属于 $\{1,d-1,d,d+1\}$。距离 $3$ 对应 $d=2,3,4$，距离 $6$ 对应 $d=5,6,7$。后一类在空中点仍有来自两端的质量，依次给出 $uv_0,uv_1,uv_2$。原表已经计入。轴上项可以删除的理由是 $\mathcal B$ 保持“在两条轴上为零”的性质，即使 $c_X$ 随删除而变，式 (3) 仍成立。
+
+\fibsubt{矩阵求和与积分号内求导}
+原稿引入 $\Delta_M$ 时可允许任意非负矩阵，但 (5) 的右端用了正行列式。修订稿已明确限定 $M$ 为单位阵或 $L,R$ 的有序乘积。这是实际求和范围，$\det L=q^2u$、$\det R=p^2u$ 均为正。若对任意矩阵照搬 (5)，交换两列就会出错。
+
+式 (4) 也可直接核验。对函数 $G$ 记 $\delta G(a,b)=G(a,b)-G(a,0)-G(0,b)$，则 $\Delta_M=\delta(g\circ M)$。对轴上为零的一次齐次 $G$，有 $\mathcal B G=\delta(G\circ L)+\delta(G\circ R)$。因 $\delta$ 消去线性函数，而 $\Delta_M-g\circ M$ 是线性函数，依次代入就得 $\mathcal B\Delta_M=\Delta_{ML}+\Delta_{MR}$。
+
+式 (8) 的积分在坐标轴旁可能出现小分母。补足支配论证如下。固定一项，记 $m=2j+e$，$F$ 为其被积函数，$\mathcal D=\partial_\theta$，$\theta=\log(p/q)$。非负系数 $m$ 次齐次多项式的对数一阶导数绝对值至多 $m$，二阶至多 $(m^2+m)/4$。分子中的行列式平方是 $4m$ 次单项式。于是
+\[
+ |\mathcal D\log F|\le 7m,\qquad
+ |\mathcal D^2\log F|\le m+3(m^2+m)/4 .
+\]
+在任意紧的 $\theta$ 区间上，$F(\theta,x,y)\le e^{7m|\theta-\theta_0|}F(\theta_0,x,y)$。两阶导数也有同类可积上界。由式 (8) 右端在 $\theta_0$ 可积，求导合法。这里只对固定长度的有限和求导。
+
+\fibsubt{尾项与端点}
+式 (9) 是单侧上界，足以证明曲率为负。$A_j=(3j^2+8j+6)/4$，$A_j/(j+1)^2$ 随 $j$ 递减。用 $b=0.354$ 得第七层起的基本尾和小于 $0.067$。单个 $v_1,v_2$ 在 $r=7$ 只添末项 $<0.073$，$r\ge8$ 时才用 $0.067+0.042$。另含 $uv_i$ 的情形自 $r=6$ 起可用后一个界。$p\le1/256$ 时统一上界为 $25/32$，另一端由对称性覆盖。
+
+因此以新门槛 $0.84$ 和 $0.95$ 代入，深层状态至多 $0.84+0.067+0.042=0.949$，浅层状态严格小于 $0.95$。原稿前三步的直接界也足够。逐步相加得 $uH_n''<-n/20$。
+
+
+\newpage
+\fibhead{02}{从原始概率重新计算 37 个状态}
+采用下表各个真实的 $(d,n)$，直接计算概率向量。由原稿式 (1) 和初值分类，它们覆盖全部有限状态。特别地，原稿的 $d=3$ 和 $d=1$ 虽在不同长度出现，但都归入 $T^r\{v_1\}$，所以不必重复计数。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}cclcc@{}}
+\toprule
+$d$ & $n$（步长 2）& 对应集合 & 深度 $r$ & 本组上界\\
+\midrule
+2 & $4$ 至 $16$ & $T^r\{v_0\}$ & $0$ 至 $6$ & $0.826295$\\
+1 & $4$ 至 $14$ & $T^r\{v_1\}$ & $1$ 至 $6$ & $0.825965$\\
+4 & $5$ 至 $15$ & $T^r\{v_2\}$ & $1$ 至 $6$ & $0.826003$\\
+5 & $5$ 至 $15$ & $T^r\{v_0,uv_0\}$ & $0$ 至 $5$ & $0.835766$\\
+6 & $5$ 至 $15$ & $T^r\{v_0,uv_1\}$ & $0$ 至 $5$ & $0.943388$\\
+7 & $5$ 至 $15$ & $T^r\{v_0,uv_2\}$ & $0$ 至 $5$ & $0.832602$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\fibsubt{节点上不用数值微分}
+把原分布左右反射，右移概率改作 $p$，熵保持不变。从单点质量 $1$ 开始直接补零相加。每个非零格点质量为 $F(p)=\sum_i c_i p^i q^{m-i}$，其中 $m=n$ 或 $n-1$。程序检查了总概率的完整多项式恒等式，并检查每个 $F$ 的非零指数跨度不超过 $8$。
+
+原程序式 (12) 中的平方项符号也可单独核对。因 $g$ 的 Hessian 为负半定，乘上 $-u^2$ 后，二次型的贡献应为非负，恰好与原程序中的加号一致。下列替代算法完全避开这个合并公式。
+
+在节点 $p=P/L,\ q=Q/L$，置 $a_i=c_iP^iQ^{m-i}$，$s_i=iL-mP$。计算三个整数
+\[
+ A=\sum_i a_i,\qquad B=\sum_i a_i s_i,\qquad
+ C=\sum_i a_i\big[s_i^2-iQ^2-(m-i)P^2\big].
+\]
+因此 $F=A/L^m$，$uF'=B/L^{m+1}$，$u^2F''=C/L^{m+2}$。利用 $\sum_F F''=0$ 消去共同项 $m\log L$ 后，
+\[
+ uH_m''=-\frac{1}{PQ L^m}\sum_F\left(C\log A+\frac{B^2}{A}\right).
+\]
+分别计算相邻两步再相减，可直接得到 $J$ 的节点上下界。求和保留所有重数。
+
+\fibsubt{对数与定向舍入}
+取 $S=2^{80}$。把正整数 $A$ 写为 $2^b(y/256)z$，其中 $256\le y<512$ 为整数，$1\le z<1+1/256$。用 $\log x=2\operatorname{arctanh}((x-1)/(x+1))$。$\log 2$ 与 $\log(y/256)$ 算至 55 次，$\log z$ 算至 9 次。余项均以几何级数控制在 $1/S$ 以内，向下取整各损失至多 $1/S$。因此 $\log A$ 总误差小于 $2(b+2)/S$。脚本按 $C$ 的符号分配误差，除法向外取整。
+
+\newpage
+\fibhead{03}{为什么插值可以控制连续区间}
+只验采样点不能推出凹性。将 $[1/256,1/2]$ 分成七段 $[2^{-b},2^{1-b}]$，$b=8,\ldots,2$。每段等分成 11 个小区间，每个小区间用含两端点的 19 个等距节点作 18 次插值。下文给出同时适用于这 77 个区间的误差证明。
+
+\fibsubt{复圆盘上的解析控制}
+取实中心 $p\in[1/256,1/2]$，半径 $R=p/6$。在 $|z-p|\le R$ 上，$z$ 与 $1-z$ 相对其实中心的模长比例均在 $[5/6,7/6]$，辐角绝对值均不超过 $\arcsin(1/6)<0.17$。
+
+对前页的每个非零 $F$，$m\le16$。其各非零项的辐角绝对值小于 $16\cdot0.17<\pi$。由指数跨度至多 $8$，这些辐角在同一宽度不超过 $8\cdot 0.34=2.72<\pi$ 的扇形内。向扇形中线投影，因 $\cos(1.36)>1/5$，有
+\[
+ |F(z)|\ge \tfrac15(5/6)^m F(p)\ge \tfrac15(5/6)^{16}256^{-16}>2^{-135},
+ \qquad \sum_F |F(z)|\le(7/6)^{16}<12 .
+\]
+因此 $F(z)$ 避开零和负实轴，主值对数解析且 $|\log F(z)|<100$。每个 $H_m(z)$ 的模小于 $1200$，两步之差 $G=H_n-H_{n-1}$ 的模小于 $2400$。
+
+\fibsubt{插值余项的修正}
+令 $D=18$，$k=D+1=19$。对 $J=1+uG''$ 用莱布尼茨公式。因 $u''=-2$，
+\[
+ \frac{J^{(k)}}{k!}
+ = u\frac{G^{(k+2)}}{k!}
+ +(1-2p)\frac{G^{(k+1)}}{(k-1)!}
+ -\frac{G^{(k)}}{(k-2)!}.
+\]
+应用柯西估计 $|G^{(s)}|\le2400\,s!R^{-s}$，三个阶乘比分别为 $420,380,342$。故
+\[
+ \frac{|J^{(k)}(p)|}{k!}
+ \le 2400 R^{-k}\left(\frac{u(k+1)(k+2)}{R^2}
+       +\frac{|1-2p|k(k+1)}{R}+k(k-1)\right).
+\]
+令 $h$ 为相邻节点间距。对任一小区间中的求导点，$h/R\le6/(11D)$。若 $x_i\le x\le x_{i+1}$，则 $(x-x_i)(x_{i+1}-x)\le h^2/4$。其余节点距离乘积至多 $h^{D-1}(i+1)!(D-i)!\le h^{D-1}D!$，编号从零开始。故统一余项满足
+\[
+ E\le \frac{2400D!}{4}\left(\frac6{11D}\right)^k
+ \big[36\cdot256\cdot420+6\cdot256\cdot380+342\big]<0.000241 .
+\]
+若对相邻两点仅用 $h^2$，则余项界为上述表达式的四倍，仍小于 $0.000963$。
+
+\fibsubt{控制节点之间的多项式}
+在归一化区间 $[0,1]$ 上，将每个拉格朗日基函数的因子写成
+$((D-j)x-j(1-x))/(i-j)$。精确展开到 Bernstein 基，依系数正负取节点上界或下界。该基非负且和为 $1$，故最大系数的上界再加 $E$ 就覆盖整个区间。程序共用 1,387 个不同节点和 5,213 个不同的概率多项式。前页表格已计入余项和舍入。
+
+\fibstrong{自检。}\quad 脚本另从二项式系数和阶乘计算三项系数，核对 $\log 2<0.7$，并对 $0$ 至 $18$ 次的全部单项式检查 Bernstein 基变换。
+
+
+\newpage
+\fibhead{04}{与 2012 年斐波那契半群问题的关系}
+\href{https://mathoverflow.net/questions/96347/entropy-of-bernoulli-walks-on-semi-groups}{Neunhäuserer 在 2012 年提出的问题}涉及斐波那契半群
+$\langle L,R\mid LRR=RLL\rangle$。每步独立地以概率 $p$ 选 $R$、以概率 $1-p$ 选 $L$。问题的第一部分问熵率是否单峰、是否在 $p=1/2$ 达到最大值。以下给出由本稿定理导出的推论，不涉及原帖关于其他半群的扩展提问。本节的 $L,R$ 表示字母。
+
+\fibsubt{步数固定时的逐项对应}
+取 $d=2$。记标准斐波那契数 $F_1=F_2=1$，$F_{j+2}=F_{j+1}+F_j$。长度 $n$ 的词中，用 $0,1$ 表示 $L,R$，从右至左赋权 $F_2,F_3,\ldots,F_{n+1}$，即 $1,2,3,5,\ldots$。关系 $011=100$ 保持这个整数和，故等价词具有相同的值。
+
+反过来，将 $011$ 换成 $100$ 会让字典序严格增加，有限步后得到不含 $011$ 的词。不含 $011$ 的词要么全为 $1$，要么第一次 $0$ 之后的后缀不含连续两个 $1$。长度 $j$ 的这种后缀有 $F_{j+2}$ 个，故候选终止词共
+\[
+ 1+\sum_{j=0}^{n-1} F_{j+2}=F_{n+3}-1 .
+\]
+所有词的可能整数和值恰为 $0$ 至 $\sum_{j=1}^n F_{j+1}=F_{n+3}-2$。这是因为新权重不超过此前总和加一，逐步添加不会产生空隙。每个整数值至少有一个终止词代表，且二者数目相等，所以每个值恰有一个终止词。于是同值词必等价，不必预设改写规则的合流性。
+
+因此步数为 $n$ 时的半群位置熵等于本稿 $d=2$ 的 $H_n(p)$。反转权重顺序不影响独立同分布比特的加权和分布。这个对应与 \href{https://arxiv.org/pdf/math/9612223\#page=27}{Sidorov 和 Vershik 第 3.1 节}的斐波那契图描述一致。
+
+\fibsubt{如何让严格凹性保留到极限}
+拼接两个独立词时，乘积由各自所在的半群元素确定，故 $H_{m+n}\le H_m+H_n$。由次可加性，$\mathcal H(p)=\lim_n H_n(p)/n$ 存在。仅靠逐项严格凹无法保证极限严格凹。这里原稿的常数已经足够。设 $h(p)=-p\log p-q\log q$，则
+\[
+ \frac{H_n(p)}n-\frac{h(p)}{100}\quad\text{在 $[0,1]$ 上凹。}
+\]
+这是由 $uH_n''<-n/100$ 和 $uh''=-1$ 得出的。在凹性不等式两边逐点取极限，得到 $\mathcal H-h/100$ 凹。加回严格凹的 $h/100$，即得 $\mathcal H$ 严格凹。由对称性，它在 $1/2$ 唯一取最大值，并在两侧分别严格递增、严格递减。这里没有对极限函数交换求导和取极限。
+
+\fibsubt{一个可量化的差距}
+对称凹函数 $\mathcal H-h/100$ 在 $1/2$ 取最大值，因而
+\[
+ \mathcal H(1/2)-\mathcal H(p)
+ \ge \frac{\log 2-h(p)}{100}\ge\frac{(p-1/2)^2}{50}.
+\]
+第二步只用了 $h'(1/2)=0$ 和 $h''(p)=-1/(pq)\le-4$。这一推论沿用原稿的较弱常数，无需依赖本次收紧门槛所得的改进。
+
+\newpage
+\fibhead{05}{检索到的在先工作与结论边界}
+{\color{muted}检索截至 2026 年 12 月 27 日。以下标题或编号可点击查阅原文。}
+
+\fibsubt{相同问题}
+\href{https://mathoverflow.net/questions/514729}{MathOverflow 514729，Neunhäuserer，2026 年。}
+原帖单列了斐波那契型和 $a_n=n^2+1$ 两个特例。页面上的回答处理少量变量，另有不同伯努利参数下的反例。该反例中各参数的变化方向不同，不能推翻本稿关于共同参数 $p$ 的结论。
+
+\href{https://arxiv.org/pdf/2609.05546v2}{Neunhäuserer，arXiv:2609.05546v2，2026 年 9 月。}
+第 2 页用 $a_0=1,a_1=2$ 说明斐波那契图的来源。第 3 节命题 3.1 证明了 $a_n=n+1$ 和 $a_{n+1}\ge2a_n$ 两类情形。没有给出本次核对的斐波那契族全长度证明。
+
+\fibsubt{关系密切但目标不同的工作}
+\href{https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1112/jlms/s2-44.1.121/fulltext.pdf}{Alexander 与 Zagier，1991 年。}
+研究黄金分割参数对应的等概率伯努利卷积，给出 Garsia 熵的高精度估计。等概率对应一个特定的 $p$，它不能单独确定整条熵曲线的曲率。
+
+\href{https://arxiv.org/abs/math/9612223}{Sidorov 与 Vershik，1998 年，第 3.1 节。}
+已有斐波那契图、半群和 Garsia 熵之间的对应。命题 3.2 明确讨论等概率游走。这些几何与组合联系应当引用，不宜声称为新发现。
+
+\href{https://doi.org/10.1214/EJP.v12-448}{Neunhäuserer，2007 年，《Random walks on infinite self-similar graphs》。}
+讨论自相似图上的游走、熵和极限测度。存在达到图增长率的游走，和固定为独立伯努利步长、只改变一个偏置参数，是不同的极值问题。
+\href{https://mathoverflow.net/questions/96347/entropy-of-bernoulli-walks-on-semi-groups}{2012 年原帖}明确提出后一类问题，详见前页。
+
+\href{https://arxiv.org/abs/1503.01570}{Hillion 与 Johnson，Shepp--Olkin 猜想的证明。}
+该结果讨论独立伯努利变量直接相加，允许各概率不同。将一个带整数权重的比特拆成若干相同比特会引入完全相关性，不能直接套用这一定理。
+
+\href{https://arxiv.org/abs/1801.07118}{Akiyama、Feng、Kempton 与 Persson，arXiv:1801.07118。}
+给出 Garsia 熵的矩阵乘积方法与收敛控制。这个方向与本稿有方法上的交集，检索中未见它给出每一个有限 $n$ 对偏置 $p$ 的严格凹性结论。
+
+\fibsubt{可复核的说法}
+检索包括原帖、作者预印本、公开论文与数学问题索引。关键词覆盖递归重叠、斐波那契图与半群、黄金分割伯努利卷积、Garsia 熵及有偏随机游走。未找到已公开证明同一命题的文献。检索可能漏掉改名、未收录或未公开的工作，不能据此确认优先权。
+
+运行 \texttt{python audit\_fibonacci.py} 可重算第二套证书，仅需 Python 3.10 或更高版本的标准库。输出中的 \texttt{upper} 使用较紧估计，\texttt{coarse} 沿用原节点乘积界。两列均已修正莱布尼茨系数。原稿的实区间验证程序不涉及这次勘误。
+\end{document}
+
